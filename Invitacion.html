@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Universo paralelo</title>
+<style>
+  :root{
+    --gold:#d7a84f;
+    --gold2:#f5d88a;
+    --cream:#f8ecd6;
+    --muted:#cdbf9f;
+    --dark:#02030a;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#02030a;
+    color:var(--cream);
+    font-family:Georgia,"Times New Roman",serif;
+  }
+
+  .screen{
+    position:absolute;
+    inset:0;
+    display:none;
+    overflow:hidden;
+    background:#02030a;
+  }
+
+  .screen.active{
+    display:block;
+    animation:fade .38s ease both;
+  }
+
+  @keyframes fade{
+    from{opacity:0;transform:scale(1.01)}
+    to{opacity:1;transform:scale(1)}
+  }
+
+  .space{
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 12% 22%, rgba(255,255,255,.96) 0 1px, transparent 1.9px),
+      radial-gradient(circle at 76% 18%, rgba(255,255,255,.88) 0 1px, transparent 1.9px),
+      radial-gradient(circle at 28% 78%, rgba(245,216,138,.94) 0 1px, transparent 1.9px),
+      radial-gradient(circle at 84% 70%, rgba(255,255,255,.70) 0 1px, transparent 1.9px),
+      radial-gradient(circle at 50% 55%, rgba(255,255,255,.50) 0 1px, transparent 1.8px);
+    background-size:78px 78px,126px 126px,96px 96px,158px 158px,210px 210px;
+    opacity:.96;
+    animation:stars 58s linear infinite;
+  }
+
+  @keyframes stars{
+    from{transform:translateY(0)}
+    to{transform:translateY(-160px)}
+  }
+
+  .shade{
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 50% 40%, transparent 0 35%, rgba(0,0,0,.25) 72%),
+      linear-gradient(90deg, rgba(0,0,0,.44), transparent 45%, rgba(0,0,0,.44));
+    z-index:1;
+  }
+
+  .content{
+    position:relative;
+    z-index:5;
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:70px 38px 105px;
+    text-align:center;
+  }
+
+  .content.right{
+    justify-content:flex-end;
+    padding-right:10%;
+  }
+
+  .box{
+    max-width:740px;
+    padding:18px 22px;
+  }
+
+  .glass{
+    background:rgba(0,0,0,.34);
+    border:1px solid rgba(215,168,79,.22);
+    border-radius:18px;
+    backdrop-filter:blur(4px);
+    box-shadow:0 0 30px rgba(0,0,0,.25);
+  }
+
+  p{
+    font-size:clamp(22px,3.05vw,40px);
+    line-height:1.42;
+    letter-spacing:.15px;
+    text-shadow:0 2px 14px rgba(0,0,0,.78);
+  }
+
+  .small p,p.small{
+    font-size:clamp(19px,2.55vw,32px);
+  }
+
+  .gold{color:var(--gold2);font-weight:700}
+  .muted{color:rgba(248,236,214,.76)}
+
+  h1{
+    font-size:clamp(50px,7vw,96px);
+    font-weight:400;
+    color:var(--gold2);
+    text-shadow:0 2px 18px rgba(0,0,0,.85);
+    line-height:1;
+  }
+
+  h2{
+    font-size:clamp(34px,4.5vw,64px);
+    font-weight:400;
+    margin-bottom:14px;
+    color:var(--cream);
+    text-shadow:0 2px 18px rgba(0,0,0,.85);
+  }
+
+  .options{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+    margin:26px 0 8px;
+  }
+
+  .option-card{
+    min-width:210px;
+    padding:16px 24px;
+    border:1px solid rgba(215,168,79,.75);
+    border-radius:13px;
+    background:rgba(0,0,0,.42);
+    font-size:clamp(18px,2.2vw,29px);
+    line-height:1.25;
+    text-align:left;
+    text-shadow:0 2px 12px rgba(0,0,0,.75);
+  }
+
+  .risk-wrap{
+    width:min(980px,92vw);
+  }
+
+  .risk{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:44px;
+    text-align:left;
+  }
+
+  .risk h3{
+    color:var(--gold2);
+    font-size:clamp(26px,3vw,42px);
+    margin-bottom:8px;
+    text-shadow:0 2px 14px rgba(0,0,0,.8);
+  }
+
+  .risk ul{
+    margin-left:20px;
+    font-size:clamp(17px,1.8vw,25px);
+    line-height:1.5;
+    text-shadow:0 2px 12px rgba(0,0,0,.75);
+  }
+
+  .study{
+    margin:30px auto 0;
+    max-width:800px;
+    border:1px solid rgba(215,168,79,.58);
+    border-radius:15px;
+    background:rgba(0,0,0,.38);
+    padding:16px 22px;
+    color:var(--gold2);
+    font-size:clamp(18px,2vw,27px);
+    line-height:1.35;
+    text-align:center;
+    text-shadow:0 2px 12px rgba(0,0,0,.78);
+  }
+
+  .nav{
+    position:absolute;
+    z-index:10;
+    left:28px;
+    right:28px;
+    bottom:25px;
+    display:flex;
+    justify-content:space-between;
+    pointer-events:none;
+  }
+
+  button{
+    pointer-events:auto;
+    border:1px solid rgba(215,168,79,.85);
+    background:rgba(0,0,0,.52);
+    color:var(--gold2);
+    border-radius:999px;
+    padding:12px 28px;
+    min-width:145px;
+    font-size:clamp(17px,1.9vw,26px);
+    font-family:Georgia,"Times New Roman",serif;
+    cursor:pointer;
+    transition:.2s ease;
+    backdrop-filter:blur(4px);
+  }
+
+  button:hover{
+    transform:translateY(-2px);
+    background:rgba(215,168,79,.13);
+  }
+
+  button.hidden{
+    opacity:.34;
+    pointer-events:none;
+    color:rgba(248,236,214,.46);
+    border-color:rgba(248,236,214,.24);
+  }
+
+  .yes-row{
+    margin-top:32px;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+
+  .yes-row button{min-width:180px}
+
+  #yesBtn{
+    transition: transform .28s ease, box-shadow .28s ease, filter .28s ease, background .28s ease;
+  }
+
+  #yesBtn.super{
+    background: linear-gradient(135deg, #fff3ad, #f5d88a, #d7a84f);
+    color:#211402;
+    box-shadow:
+      0 0 24px rgba(245,216,138,.55),
+      0 0 55px rgba(245,216,138,.35),
+      0 0 95px rgba(215,168,79,.25);
+    filter: brightness(1.12);
+  }
+
+  #noBtn{
+    color:rgba(248,236,214,.72);
+    border-color:rgba(248,236,214,.34);
+    position:relative;
+    z-index:80;
+    transition: left .18s ease, top .18s ease, opacity .25s ease, transform .25s ease;
+  }
+
+  #noBtn.free{
+    position:fixed;
+  }
+
+  #noBtn.disappear{
+    opacity:0;
+    pointer-events:none;
+    transform:scale(.2) rotate(25deg);
+  }
+
+  .final-msg{
+    display:none;
+    margin:26px auto 0;
+    max-width:650px;
+    padding:18px 22px;
+    border:1px solid rgba(215,168,79,.58);
+    border-radius:15px;
+    background:rgba(0,0,0,.42);
+    color:var(--gold2);
+    font-size:clamp(20px,2.5vw,34px);
+    text-shadow:0 2px 14px rgba(0,0,0,.78);
+  }
+
+  /* SCENES */
+  .scene-stars{
+    background-image:
+    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+    url("fondo1.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .scene-saturn{
+    background-image:
+    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+    url("fondo2.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .scene-nebula{
+    background-image:
+    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+    url("fondo6.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .scene-constellation{
+    background-image:
+    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+    url("fondo4.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .scene-galaxy{
+    background-image:
+    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+    url("fondo5.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  /* GENERATED DECORATIVE IMAGES IN CSS/SVG STYLE */
+  .art{
+    position:absolute;
+    z-index:2;
+    pointer-events:none;
+  }
+
+ 
+  
+
+  .galaxy::before,
+  .galaxy::after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    border:2px solid rgba(215,168,79,.36);
+  }
+
+  .galaxy::before{
+    inset:20px;
+    transform:rotate(6deg);
+  }
+
+  .galaxy::after{
+    inset:42px;
+    border-color:rgba(255,255,255,.35);
+    box-shadow:0 0 22px rgba(255,255,255,.50);
+  }
+
+  .galaxy-top{top:7%;left:30%;transform:rotate(-20deg) scale(.72)}
+  .galaxy-right{right:10%;bottom:20%;transform:rotate(-18deg) scale(1.05)}
+
+  .nebula-cloud{
+    position:absolute;
+    inset:-12%;
+    z-index:2;
+    background:
+      radial-gradient(ellipse at 42% 35%, rgba(0, 0, 0, 0.4), transparent 27%),
+      radial-gradient(ellipse at 62% 48%, rgba(50, 6, 35, 0.25), transparent 23%),
+      radial-gradient(ellipse at 32% 70%, rgba(2, 7, 21, 0.28), transparent 31%),
+      radial-gradient(ellipse at 74% 78%, rgba(245,216,138,.10), transparent 24%);
+    filter:blur(18px) saturate(1.2);
+    opacity:.95;
+  }
+
+  
+
+  .moon::before{
+    content:"☾";
+    position:absolute;
+    top:-28px;
+    left:2px;
+    font-size:230px;
+    color:rgba(245,216,138,.75);
+    text-shadow:0 0 25px rgba(245,216,138,.20);
+  }
+
+  .capricorn{
+    position:absolute;
+    z-index:3;
+    right:9%;
+    top:20%;
+    width:min(34vw,370px);
+    height:min(34vw,370px);
+    opacity:.88;
+  }
+
+  .capricorn svg{width:100%;height:100%;overflow:visible}
+  .capricorn line{
+    stroke:rgba(245,216,138,.84);
+    stroke-width:2.2;
+    filter:drop-shadow(0 0 7px rgba(245,216,138,.55));
+  }
+  .capricorn circle{
+    fill:#ffe7a5;
+    filter:drop-shadow(0 0 9px rgba(245,216,138,.9));
+  }
+  .capricorn text{
+    fill:rgba(245,216,138,.84);
+    font-size:34px;
+    font-family:Georgia,serif;
+  }
+
+  .clouds{
+    position:absolute;
+    z-index:2;
+    left:-5%;
+    bottom:-10%;
+    width:120%;
+    height:34%;
+    background:
+      radial-gradient(ellipse at 15% 80%, rgba(255,255,255,.13), transparent 25%),
+      radial-gradient(ellipse at 36% 85%, rgba(255,255,255,.10), transparent 24%),
+      radial-gradient(ellipse at 68% 82%, rgba(255,255,255,.08), transparent 26%);
+    filter:blur(7px);
+  }
+
+  .sparkle{
+    position:fixed;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--gold2);
+    box-shadow:0 0 15px var(--gold2);
+    top:-12px;
+    animation:fall 2.8s linear forwards;
+    z-index:50;
+  }
+
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(360deg);opacity:0}
+  }
+
+  @media(max-width:760px){
+    .content,.content.right{
+      justify-content:center;
+      text-align:center;
+      padding:64px 20px 95px;
+    }
+
+    .box{max-width:94vw;padding:14px}
+
+    p{font-size:clamp(19px,5.4vw,28px);line-height:1.36}
+    .small p,p.small{font-size:clamp(18px,5vw,24px)}
+
+    .saturn{opacity:.36;width:310px;height:310px}
+    .saturn-big{left:-140px;top:30px}
+    .saturn-side{right:-135px;top:38%}
+    .saturn-bottom{left:-160px;bottom:40px}
+
+    .galaxy{opacity:.45;transform:scale(.65) rotate(-22deg)}
+    .galaxy-top{left:54%;top:8%}
+    .galaxy-right{right:-10%;bottom:18%}
+
+    .moon{opacity:.24;left:-48px;top:70px;transform:scale(.82)}
+
+    .capricorn{
+      opacity:.42;
+      width:280px;
+      height:280px;
+      right:-70px;
+      top:75px;
+    }
+
+    .risk{
+      display:block;
+      background:rgba(0,0,0,.32);
+      border:1px solid rgba(215,168,79,.18);
+      border-radius:16px;
+      padding:14px 16px;
+    }
+
+    .risk h3{font-size:23px;margin:10px 0 6px}
+    .risk ul{font-size:15px;line-height:1.34;margin-left:18px}
+
+    .study{font-size:15px;padding:11px 12px;margin-top:12px}
+
+    .option-card{
+      min-width:145px;
+      padding:12px 14px;
+      font-size:18px;
+      text-align:center;
+    }
+
+    .nav{left:15px;right:15px;bottom:17px}
+    button{min-width:105px;padding:10px 15px;font-size:16px}
+
+    .yes-row{gap:10px;margin-top:22px}
+    .yes-row button{min-width:130px}
+  }
+
+  @media(max-height:690px){
+    .content{padding-top:48px;padding-bottom:86px}
+    p{line-height:1.28}
+    .study{display:none}
+  }
+</style>
+</head>
+
+<body>
+
+<section class="screen active scene-stars" id="s1">
+  <div class="space"></div>
+  <div class="art galaxy galaxy-top"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="box">
+      <p>
+        La física teórica tiene una hipótesis fascinante:
+        <span class="gold">si el universo es infinito</span>,
+        cualquier cosa que seas capaz de imaginar
+        <span class="gold">ya está pasando en un universo paralelo.</span>
+      </p>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="hidden">← Atrás</button>
+    <button onclick="show(2)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-saturn" id="s2">
+  <div class="space"></div>
+  <div class="art saturn-img saturn-big"></div>
+  <div class="shade"></div>
+  <div class="content right">
+    <div class="box glass">
+      <p>
+        Basándonos en esta idea...<br>
+        vamos a imaginar algo, ¿te parece?
+      </p>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(1)">← Atrás</button>
+    <button onclick="show(3)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-constellation" id="s3">
+  <div class="space"></div>
+  <div class="moon"></div>
+  
+  <div class="shade"></div>
+  <div class="content">
+    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 1.7rem; line-height: 2.2; width: 100%; max-width: 700px; margin: 0 auto; color: #ffffff;">
+    
+        <p style="margin: 0 0 16px 0;">
+            Primero, imagínate a una Slytherin <span style="opacity: 0.6; font-style: italic;">(yo se, empezamos fuerte)</span>
+        </p>
+        
+        <p style="margin: 0 0 16px 0;">
+            Abogada <span style="opacity: 0.6; font-style: italic;">(nos preocupamos?)</span>
+        </p>
+        
+        <p style="margin: 0 0 16px 0;">
+            Capricornio <span style="opacity: 0.6; font-style: italic;">(ok, hay tener cuidado)</span>
+        </p>
+        
+        <p style="margin: 0 0 16px 0;">
+            Fuck girl <span style="opacity: 0.6; font-style: italic;">(ya valimos)</span>
+        </p>
+
+        <p style="margin: 0 0 16px 0;">
+            Habla de temas existenciales a horas cuestionables <span style="opacity: 0.6; font-style: italic;">(like)</span>
+        </p>
+        
+        <p style="margin: 0;">
+            Bonita? <span style="opacity: 0.6; font-style: italic;">(demasiaaaadoooo ♡)</span>
+        </p>
+    
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(2)">← Atrás</button>
+    <button onclick="show(4)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-nebula" id="s4">
+  <div class="space"></div>
+  <div class="nebula-cloud"></div>
+  <div class="clouds"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="box glass">
+      <p>Ahora, imagínala en una date super divertida jugando bolos, o billar, o hockey de mesa o compitiendo en cualquier juego de arcade contra mi, y apostando quien va a perder (spolier: tú)</p>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(3)">← Atrás</button>
+    <button onclick="show(5)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-galaxy" id="s5">
+  <div class="space"></div>
+  <div class="art galaxy galaxy-right"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="box glass">
+      <p>
+        Bueno... en realidad esa parte<br>
+        no te la tienes que imaginar.
+      </p>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(4)">← Atrás</button>
+    <button onclick="show(6)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-saturn" id="s6">
+  <div class="space"></div>
+  <div class="art saturn saturn-side"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="box glass">
+      <p>
+        Porque si esa cita ya está pasando en algún universo paralelo,
+        no veo por qué no podamos hacer que pase en este.
+      </p>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(5)">← Atrás</button>
+    <button onclick="show(7)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-galaxy" id="s7">
+  <div class="space"></div>
+  <div class="art saturn saturn-side"></div>
+  <div class="clouds"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="box small glass">
+      <p>Por eso, hoy te vengo a invitar a...</p>
+      <div class="options">
+        <div class="option-card"><span class="gold"> tan tan tan </span><br>Bowlero Polanco</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(6)">← Atrás</button>
+    <button onclick="show(8)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-nebula" id="s8">
+  <div class="space"></div>
+  <div class="nebula-cloud"></div>
+  <div class="clouds"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="risk-wrap">
+      <div class="risk">
+        <div>
+          <h3>Pros:</h3>
+          <ul>
+            <li>Voy a estar yo (y si eso no te convence, ya no sé qué lo hará :v).</li>
+            <li>Existe la posibilidad (mínima) de que me ganes.</li>
+            <li>Te vas a divertir. (te ries conmigo o te ries de mi, pero te ries)</li>
+            <li>El único objetivo es que la pases increíble.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contras:</h3>
+          <ul>
+            <li>Vas a perder (99% probable).</li>
+          </ul>
+          <br>
+          <h3>Riesgos:</h3>
+          <ul>
+            <li>Tú: Ninguno.</li>
+            <li>Yo: Hacer el ridículo<br><span class="muted">(técnicamente ya empecé aquí).</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="study">
+        Además, según estudios (hechos por mí), dicen que cuando la energía de un capricornio y un aries se junta,
+        siempre termina pasando algo interesante ✨
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(7)">← Atrás</button>
+    <button onclick="show(9)">Siguiente →</button>
+  </div>
+</section>
+
+<section class="screen scene-galaxy" id="s9">
+  <div class="space"></div>
+  <div class="art saturn saturn-bottom"></div>
+  <div class="art galaxy galaxy-right"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="box">
+      <h2>Qué dices...</h2>
+      <h1>¿aceptas?</h1>
+
+      <div class="yes-row">
+        <button id="yesBtn" onclick="accept()">✧ Sí, acepto</button>
+        <button id="noBtn" onclick="moveNo()" onmouseover="moveNo()">No</button>
+      </div>
+
+      <div class="final-msg" id="finalMsg">
+        Excelente decisión. Este universo acaba de ponerse interesante. ✨
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button onclick="show(8)">← Atrás</button>
+    <button class="hidden">✨</button>
+  </div>
+</section>
+
+<script>
+let current = 1;
+let noAttempts = 0;
+let finalNoSequenceStarted = false;
+const noTexts = ["No", "No", "¿segura?", "¿Segura?", "Piénsalo bien", "No te arrepentirás", "¿Es neta que sigues buscando el no?", "Mejor desaparecemos esta opción", "Bye"];
+
+function show(n){
+  current = n;
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("s" + n).classList.add("active");
+}
+
+function moveNo(){
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+
+  // Cambia texto en el orden exacto pedido
+  const index = Math.min(noAttempts, noTexts.length - 1);
+  noBtn.textContent = noTexts[index];
+
+  // El "Sí" crece y brilla cada intento
+  const yesScale = Math.min(1 + (noAttempts * 0.14), 2.25);
+  yesBtn.style.transform = `scale(${yesScale})`;
+  yesBtn.classList.add("super");
+  yesBtn.style.boxShadow = `
+    0 0 ${28 + noAttempts * 10}px rgba(245,216,138,.70),
+    0 0 ${65 + noAttempts * 16}px rgba(245,216,138,.45),
+    0 0 ${105 + noAttempts * 22}px rgba(215,168,79,.32)
+  `;
+
+  noBtn.classList.add("free");
+
+  // Si llegó a Bye, espera un poquito y desaparece. Ya no dice nada más.
+  if(index >= noTexts.length - 1 && !finalNoSequenceStarted){
+    finalNoSequenceStarted = true;
+    setTimeout(() => {
+      noBtn.classList.add("disappear");
+      yesBtn.style.transform = "scale(2.35)";
+      yesBtn.textContent = "✨ Sí, acepto ✨";
+    }, 1200);
+    noAttempts++;
+    return;
+  }
+
+  // Mover lejos por toda la pantalla y jamás encima/cerca del botón Sí
+  const maxX = window.innerWidth - noBtn.offsetWidth - 24;
+  const maxY = window.innerHeight - noBtn.offsetHeight - 24;
+  const yesRect = yesBtn.getBoundingClientRect();
+
+  let x = 12, y = 12;
+  let safe = false;
+  let guard = 0;
+
+  while(!safe && guard < 160){
+    guard++;
+
+    x = Math.max(12, Math.floor(Math.random() * maxX));
+    y = Math.max(12, Math.floor(Math.random() * maxY));
+
+    const currentLeft = parseInt(noBtn.style.left || "0");
+    const currentTop = parseInt(noBtn.style.top || "0");
+
+    const farEnough =
+      Math.abs(x - currentLeft) > 300 ||
+      Math.abs(y - currentTop) > 240;
+
+    if(!farEnough){
+      continue;
+    }
+
+    const futureRect = {
+      left: x,
+      top: y,
+      right: x + noBtn.offsetWidth,
+      bottom: y + noBtn.offsetHeight
+    };
+
+    const padding = 220;
+
+    safe =
+      futureRect.right < yesRect.left - padding ||
+      futureRect.left > yesRect.right + padding ||
+      futureRect.bottom < yesRect.top - padding ||
+      futureRect.top > yesRect.bottom + padding;
+  }
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+  noBtn.style.transform = `rotate(${Math.floor(Math.random() * 24) - 12}deg) scale(.95)`;
+
+  noAttempts++;
+}
+
+function accept(){
+  document.getElementById("finalMsg").style.display = "block";
+  launchSparks();
+}
+
+function launchSparks(){
+  for(let i = 0; i < 75; i++){
+    const sp = document.createElement("div");
+    sp.className = "sparkle";
+    sp.style.left = Math.random() * 100 + "vw";
+    sp.style.animationDelay = Math.random() * .75 + "s";
+    sp.style.opacity = Math.random() * .8 + .2;
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 3200);
+  }
+}
+
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "ArrowRight" && current < 9) show(current + 1);
+  if(e.key === "ArrowLeft" && current > 1) show(current - 1);
+});
+</script>
+</body>
+</html>
